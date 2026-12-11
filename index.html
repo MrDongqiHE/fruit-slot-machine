@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水果老虎机 · Fruit Slot</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍒</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg0:#0a1020; --bg1:#04060d;
+  --card:linear-gradient(165deg,#111d38 0%,#0b1428 55%,#0a1122 100%);
+  --line:rgba(125,150,200,.35);
+  --txt:#e8edf7; --txt2:#9fb2d8; --txt3:#64739a;
+  --gold:#ffd76a; --gold2:#d9932a;
+  --cell:88px;
+}
+html,body{height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  background:radial-gradient(1100px 700px at 50% -8%,#182748 0%,var(--bg0) 48%,var(--bg1) 100%) fixed;
+  color:var(--txt); display:flex; justify-content:center; min-height:100vh; padding:20px 14px 30px;
+}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.wrap{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}
+.brand{font-size:24px;font-weight:700;letter-spacing:1px;
+  background:linear-gradient(180deg,#ffe9a8 0%,var(--gold) 55%,var(--gold2) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,215,106,.3))}
+.head-right{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0b1220;border:1px solid var(--line);border-radius:14px;padding:6px 14px;font-size:15px;color:var(--txt2)}
+.chip b{color:var(--gold);font-size:18px;min-width:52px;text-align:right}
+.icon-btn{background:#0b1220;border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:12px;font-size:17px;cursor:pointer}
+.icon-btn:active{transform:scale(.94)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(160,190,255,.08)}
+.machine{padding:18px 16px 16px;position:relative}
+.reels{display:flex;gap:10px;justify-content:center}
+.reel{position:relative;width:var(--cell);height:calc(var(--cell)*3);
+  background:#060b16;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.cell{height:var(--cell);display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--cell)*.58);user-select:none}
+.glass{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,7,14,.9) 0%,rgba(4,7,14,0) 20%,rgba(4,7,14,0) 80%,rgba(4,7,14,.9) 100%)}
+.glass::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:-1px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,106,.55) 18%,rgba(255,215,106,.55) 82%,transparent)}
+.cell.win{animation:winPulse .45s ease-in-out 4;border-radius:10px}
+@keyframes winPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.14);text-shadow:0 0 20px rgba(255,215,106,.95);
+  background:radial-gradient(circle at 50% 50%,rgba(255,215,106,.22),transparent 72%)}
+}
+.win-pop{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;opacity:0;z-index:6}
+.win-pop.show{animation:popIn 1.5s ease forwards}
+.win-pop .amt{font-size:44px;font-weight:800;color:var(--gold);filter:drop-shadow(0 0 18px rgba(255,215,106,.6))}
+.win-pop .det{font-size:14px;color:var(--txt2);margin-top:4px}
+@keyframes popIn{
+  0%{opacity:0;transform:translateY(-50%) scale(.4)}
+  18%{opacity:1;transform:translateY(-50%) scale(1.08)}
+  30%{transform:translateY(-50%) scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translateY(-75%) scale(1)}
+}
+.bigwin{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;border-radius:16px;
+  background:radial-gradient(circle at 50% 45%,rgba(255,215,106,.16),rgba(4,7,14,.88) 72%)}
+.bigwin.show{display:flex;animation:bwIn .4s ease}
+.bw-title{font-size:30px;font-weight:800;color:var(--gold);filter:drop-shadow(0 0 22px rgba(255,215,106,.8));animation:bwPulse 1s ease-in-out infinite}
+.bw-amount{font-size:54px;font-weight:900;color:#fff;text-shadow:0 0 26px rgba(255,215,106,.9)}
+@keyframes bwIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes bwPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+</style>
+<style>
+.controls{display:flex;align-items:center;gap:14px;margin-top:16px}
+.win-line{flex:1;display:flex;flex-direction:column;gap:2px}
+.win-line .lab{font-size:12px;color:var(--txt3);letter-spacing:2px}
+.win-line .val{font-size:28px;font-weight:800;color:var(--gold);filter:drop-shadow(0 0 10px rgba(255,215,106,.35))}
+.bet-group{display:flex;flex-direction:column;gap:4px;align-items:center}
+.bet-group .lab{font-size:12px;color:var(--txt3);letter-spacing:2px}
+.bet-row{display:flex;align-items:center;gap:8px}
+.bet-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0b1220;color:var(--gold);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.bet-btn:active{transform:scale(.9);background:#13203a}
+.bet-val{width:64px;text-align:center;font-size:22px;font-weight:800;color:var(--txt)}
+.spin-btn{position:relative;padding:15px 34px;border:none;border-radius:14px;cursor:pointer;
+  font-size:20px;font-weight:800;letter-spacing:4px;color:#241505;
+  background:linear-gradient(180deg,#ffe9a8 0%,var(--gold) 45%,var(--gold2) 100%);
+  box-shadow:0 6px 18px rgba(217,147,42,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .08s ease, box-shadow .2s}
+.spin-btn:active{transform:translateY(2px)}
+.spin-btn:disabled{filter:grayscale(.7) brightness(.75);cursor:not-allowed;box-shadow:none}
+.auto-toggle{opacity:.6;transition:all .2s}
+.auto-toggle.on{opacity:1;color:var(--gold);border-color:rgba(255,215,106,.6);box-shadow:0 0 12px rgba(255,215,106,.25);font-weight:700}
+.pay-card{margin-top:14px}
+.pay-title{padding:12px 16px 8px;font-size:13px;letter-spacing:3px;color:var(--txt2)}
+.pay-table{width:100%;border-collapse:collapse;font-size:14px}
+.pay-table td{padding:8px 16px;border-top:1px solid rgba(125,150,200,.12)}
+.pay-table td.sym{font-size:22px}
+.pay-table td.name{color:var(--txt2)}
+.pay-table td.mult{color:var(--txt3);text-align:center}
+.pay-table td.amount{color:var(--gold);font-weight:700;text-align:right}
+.pay-note{padding:10px 16px 14px;font-size:12px;color:var(--txt3);line-height:1.7}
+.pay-note b{color:var(--txt2)}
+footer{text-align:center;font-size:11px;color:#5c6b8d;padding-top:2px}
+@media (max-width:430px){:root{--cell:72px}.brand{font-size:20px}.win-line .val{font-size:24px}.spin-btn{padding:13px 24px;font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">🍒 水果老虎机</div>
+    <div class="head-right">
+      <div class="chip">💰 金币 <b id="coins">1000</b></div>
+      <button class="icon-btn" id="sndBtn" title="音效开关">🔊</button>
+    </div>
+  </header>
+
+  <div class="card machine">
+    <div class="reels" id="reels">
+      <div class="reel"><div class="strip"></div><div class="glass"></div></div>
+      <div class="reel"><div class="strip"></div><div class="glass"></div></div>
+      <div class="reel"><div class="strip"></div><div class="glass"></div></div>
+    </div>
+    <div class="win-pop" id="winPop"><div class="amt"></div><div class="det"></div></div>
+    <div class="bigwin" id="bigwin"><div class="bw-title">🎉 大奖 BIG WIN 🎉</div><div class="bw-amount"></div></div>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <div class="controls">
+      <div class="win-line">
+        <span class="lab">本局奖金 WIN</span>
+        <span class="val" id="lastWin">0</span>
+      </div>
+      <div class="bet-group">
+        <span class="lab">押注 BET</span>
+        <div class="bet-row">
+          <button class="bet-btn" id="betMinus">−</button>
+          <span class="bet-val" id="betVal">10</span>
+          <button class="bet-btn" id="betPlus">＋</button>
+        </div>
+      </div>
+      <button class="icon-btn auto-toggle" id="autoBtn" title="自动旋转开关" style="width:auto;padding:0 12px;height:38px;font-size:14px;letter-spacing:1px">AUTO</button>
+      <button class="spin-btn" id="spinBtn">旋转</button>
+    </div>
+  </div>
+
+  <div class="card pay-card">
+    <div class="pay-title">赔 率 表 · PAYTABLE</div>
+    <table class="pay-table" id="payTable"></table>
+    <div class="pay-note">
+      <b>玩法：</b>点「旋转」，3 条赔付线（上 / 中 / 下）从左到右连中 3 个相同水果即赢，奖金 = 押注 × 倍率。<br>
+      <b>⭐ 百搭星</b>：可替代任意水果（三个星 = 最高大奖）；两个 ⭐🍒 也算樱桃中。
+    </div>
+  </div>
+
+  <footer>本地 HTML 小游戏 · 纯娱乐用途，金币无真实价值 · 键盘：空格 = 旋转，1/2/3 = 押注</footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
